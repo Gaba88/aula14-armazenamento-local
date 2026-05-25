@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercício 2 - SessionStorage</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        input {
+            width: 70%;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-left: 5px;
+        }
+
+        .adicionar {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .remover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .esvaziar {
+            background-color: #6c757d;
+            color: white;
+            margin-top: 15px;
+        }
+
+        ul {
+            margin-top: 20px;
+            padding: 0;
+        }
+
+        li {
+            list-style: none;
+            background: #f4f4f4;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #contador {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        #mensagem {
+            margin-top: 10px;
+            color: #444;
+        }
+
+        footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Carrinho de Compras da Sessão</h1>
+
+        <input type="text" id="produto" placeholder="Digite o nome do produto">
+
+        <button class="adicionar" onclick="adicionarProduto()">
+            Adicionar ao carrinho
+        </button>
+
+        <p id="contador">0 produto(s) no carrinho</p>
+
+        <ul id="listaProdutos"></ul>
+
+        <button class="esvaziar" onclick="esvaziarCarrinho()">
+            Esvaziar carrinho
+        </button>
+
+        <p id="mensagem"></p>
+
+        <footer>
+            O SessionStorage mantém os dados apenas enquanto a aba do navegador estiver aberta.
+        </footer>
+    </div>
+
+    <script>
+        let produtos = [];
+
+        const lista = document.getElementById("listaProdutos");
+        const contador = document.getElementById("contador");
+        const mensagem = document.getElementById("mensagem");
+
+        window.onload = function() {
+            const carrinhoSalvo = sessionStorage.getItem("carrinho");
+
+            if (carrinhoSalvo) {
+                produtos = JSON.parse(carrinhoSalvo);
+            }
+
+            atualizarTela();
+        };
+
+        function salvarCarrinho() {
+            sessionStorage.setItem("carrinho", JSON.stringify(produtos));
+        }
+
+        function adicionarProduto() {
+            const campo = document.getElementById("produto");
+            const nomeProduto = campo.value.trim();
+
+            if (nomeProduto === "") {
+                mensagem.textContent = "Digite um produto válido.";
+                return;
+            }
+
+            produtos.push(nomeProduto);
+
+            salvarCarrinho();
+            atualizarTela();
+
+            campo.value = "";
+
+            mensagem.textContent = "Produto adicionado!";
+        }
+
+        function removerProduto(indice) {
+            produtos.splice(indice, 1);
+
+            salvarCarrinho();
+            atualizarTela();
+
+            mensagem.textContent = "Produto removido!";
+        }
+
+        function esvaziarCarrinho() {
+            produtos = [];
+
+            sessionStorage.removeItem("carrinho");
+
+            atualizarTela();
+
+            mensagem.textContent = "Carrinho esvaziado!";
+        }
+
+        function atualizarTela() {
+            lista.innerHTML = "";
+
+            if (produtos.length === 0) {
+                lista.innerHTML = "<li>Lista vazia</li>";
+            }
+
+            produtos.forEach((produto, indice) => {
+                const item = document.createElement("li");
+
+                item.innerHTML = `
+                    ${produto}
+                    <button class="remover" onclick="removerProduto(${indice})">
+                        Remover
+                    </button>
+                `;
+
+                lista.appendChild(item);
+            });
+
+            contador.textContent = `${produtos.length} produto(s) no carrinho`;
+        }
+    </script>
+
+</body>
+</html>
